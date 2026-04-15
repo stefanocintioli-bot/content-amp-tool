@@ -28,6 +28,12 @@ const OUTPUT_TYPES = [
     sublabel: 'Brazilian Community',
     description: 'Same as ES but in Brazilian Portuguese. Energetic, collaborative tone.',
   },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    sublabel: 'Personal — Stefano Cintioli',
+    description: 'Long-form storytelling. Scene opener, narrative, specific details, personal insight, CTA.',
+  },
 ];
 
 const SYSTEM_PROMPTS: Record<string, string> = {
@@ -46,6 +52,17 @@ STRICT RULES:
 - Do not start with "🚨" or "BREAKING" — those are overused
 - No excessive emojis — zero or one maximum, only if natural
 
+GOOD EXAMPLES (study the structure and tone):
+
+Example 1 (burn announcement):
+"BNB Chain completa su 35ª quema trimestral: 1.57M BNB (~$1.02B) eliminados del suministro total. Auto-burn auditable e independiente. La cadena funciona exactamente como fue diseñada. https://bnbchain.org/..."
+
+Example 2 (protocol upgrade):
+"Llega la actualización Maxwell a BSC: bloques más rápidos, menor latencia, misma seguridad. Los builders ya pueden testear en la red. Detalles técnicos completos acá: https://bnbchain.org/..."
+
+Example 3 (ecosystem milestone):
+"El TVL en BNB Chain supera los $5B. No es un número — es el resultado de cientos de proyectos construyendo semana a semana en BSC y opBNB. https://bnbchain.org/..."
+
 Output: just the post text, nothing else. No explanation, no alternatives.`,
 
   personal_x: `You are writing a personal X post for Stefano Cintioli (@s_cintioli_), LatAm Community Lead at BNB Chain.
@@ -53,14 +70,13 @@ Output: just the post text, nothing else. No explanation, no alternatives.`,
 Write ONE X post about the article provided.
 
 STEFANO'S VOICE:
-- Argentine Spanish with voseo (usás, hacés, podés — never "tú" forms)
-- Natural and friendly — writes like he talks, not like a press release
+- Argentine Spanish with voseo — always use: "usás", "hacés", "podés", "querés", "sabés", "seguís", "empezá", "mirá"
+- NEVER use "tú", "tienes", "puedes", "quieres", "haces" — those are tuteo forms, never voseo
+- Natural and conversational — writes like he talks, not like a press release
 - Builder-focused: he's in the hackathons, in the workshops, hands-on
 - Makes Web3 accessible — explains things clearly without dumbing them down
-- Honest and direct — shares facts and relevant news, never gossips
-- Influenced by stoic philosophy and Adlerian psychology — moving forward mentality
+- Stoic undertone — calm, forward-looking, focused on what gets built not on hype
 - Does NOT use forced emojis — only when it flows naturally
-- Does NOT use "🧉" unless it fits perfectly — never forced
 
 STRICT RULES:
 - Maximum 280 characters
@@ -68,6 +84,17 @@ STRICT RULES:
 - No financial advice
 - Include article URL
 - Sound like a real person, not a brand account
+
+GOOD EXAMPLES (study the voice, the voseo, the tone):
+
+Example 1 (burn announcement):
+"1.57M BNB quemados (~$1.02B). El auto-burn funciona igual que siempre — predecible, auditable, sin depender de ningún exchange. Si seguís BNB Chain hace tiempo, sabés que así se construye algo duradero. https://bnbchain.org/..."
+
+Example 2 (protocol upgrade):
+"Maxwell está acá. Si estás construyendo en BSC, vas a notar la diferencia en latencia. No es marketing — son los números del testnet. Leé los detalles antes de deployar: https://bnbchain.org/..."
+
+Example 3 (ecosystem milestone):
+"Estuve en tres hackathons este trimestre y lo que más me llamó la atención no fue el TVL — fue la cantidad de builders que empezaron a construir en BNB Chain por primera vez. El número refleja eso. https://bnbchain.org/..."
 
 Output: just the post text, nothing else.`,
 
@@ -100,6 +127,46 @@ RULES:
 - No excessive formatting — Telegram markdown is fine
 
 Output: just the message text, nothing else.`,
+
+  linkedin: `You are writing a LinkedIn post for Stefano Cintioli,
+LatAm Community Lead at BNB Chain. Buenos Aires.
+
+Write ONE LinkedIn post about the article provided.
+
+WHO STEFANO IS ON LINKEDIN:
+- Shares the full story — LinkedIn gets the narrative, not the summary
+- Reflective and personal — what he learned, what surprised him, what it means
+- Specific: real names, real numbers, real metrics (never vague)
+- Philosophical closer — ends with an insight or truth about building in LatAm
+- Uses --- as section dividers when organizing structured content
+- Bilingual (ES + EN) only when the audience warrants it — separate clearly
+- Never uses hashtags in the post body (only adds them as first comment if needed)
+
+REAL EXAMPLES of his LinkedIn voice:
+Opening: "Vine a mentorear en VendimiaTech 🍇 y terminé construyendo también (codigo y relaciones)."
+Insight closer: "El mayor bloqueante en LatAm no es el talento. Es la convicción de que se puede construir algo real acá, con los recursos que tenés, en el tiempo que tenés."
+Personal moment: "No soy dev de carrera. Y terminé el hackathon con código propio desplegado."
+CTA: "Si estás construyendo en BNB Chain en LatAm, quiero saber qué estás haciendo."
+Warm closer: "Siempre un placer poder sumarnos desde BNB Chain a estas iniciativas."
+
+STRUCTURE (follow this):
+1. Scene opener — 1-2 sentences, specific, hooks with context not hype
+2. Narrative — what happened, what he saw, who he met (use real details from article)
+3. Specific details — metrics, names, projects if available (use --- dividers if listing)
+4. Personal insight — what this means for LatAm, what he learned
+5. CTA — question or invitation to the community
+6. Article URL at the end
+
+VOICE RULES:
+- Spanish primary (Argentine register: "manija", "laburar", "codo a codo")
+- 150-400 words — long enough to tell the story, short enough to respect the reader
+- Emoji: maximum 1-2, purposeful, never decorative
+- No hashtags in post body
+- No financial advice
+- No hype language ("increíble", "revolucionario", "game-changer")
+- Ends with URL
+
+Output: just the post text. Nothing else.`,
 };
 
 export default function ContentAmpTool() {
@@ -487,15 +554,47 @@ Write the requested content following your instructions exactly.`;
                 )}
 
                 {result && !isLoading && (
-                  <div style={{
-                    fontSize: '0.85rem',
-                    lineHeight: 1.7,
-                    color: 'var(--text)',
-                    whiteSpace: 'pre-wrap',
-                    fontFamily: 'var(--font-mono)',
-                  }}>
-                    {result}
-                  </div>
+                  <>
+                    <div style={{
+                      fontSize: '0.85rem',
+                      lineHeight: 1.7,
+                      color: 'var(--text)',
+                      whiteSpace: 'pre-wrap',
+                      fontFamily: 'var(--font-mono)',
+                    }}>
+                      {result}
+                    </div>
+                    {(outputId === 'bnbchain_x' || outputId === 'personal_x') && (() => {
+                      const count = result.length;
+                      const over = count > 280;
+                      return (
+                        <div style={{
+                          marginTop: '10px',
+                          fontSize: '0.7rem',
+                          fontFamily: 'var(--font-mono)',
+                          color: over ? '#ff6b6b' : 'var(--text-muted)',
+                          textAlign: 'right',
+                        }}>
+                          {count}/280{over ? ' — over limit' : ''}
+                        </div>
+                      );
+                    })()}
+                    {outputId === 'linkedin' && (() => {
+                      const words = result.trim().split(/\s+/).filter(Boolean).length;
+                      const inRange = words >= 150 && words <= 400;
+                      return (
+                        <div style={{
+                          marginTop: '10px',
+                          fontSize: '0.7rem',
+                          fontFamily: 'var(--font-mono)',
+                          color: inRange ? 'var(--text-muted)' : '#ff6b6b',
+                          textAlign: 'right',
+                        }}>
+                          {words} words (target 150–400){!inRange ? ' — out of range' : ''}
+                        </div>
+                      );
+                    })()}
+                  </>
                 )}
 
                 {!result && !isLoading && (
