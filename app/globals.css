@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0D0D0D;
+  --bg-card: rgba(255,255,255,0.04);
+  --bg-card-hover: rgba(255,255,255,0.07);
+  --gold: #F0B90B;
+  --gold-muted: rgba(240,185,11,0.15);
+  --gold-border: rgba(240,185,11,0.3);
+  --text: #FFFFFF;
+  --text-muted: #888888;
+  --border: rgba(255,255,255,0.08);
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes goldPulse {
+  0%, 100% { border-color: var(--gold-border); }
+  50% { border-color: var(--gold); }
+}
+
+.animate-fade-in { animation: fadeIn 400ms ease forwards; }
+.animate-pulse-gold { animation: goldPulse 1.5s ease infinite; }
